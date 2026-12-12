@@ -1,5 +1,6 @@
 package com.novaris.yetki;
 
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -10,6 +11,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerCommandSendEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.HashSet;
@@ -19,11 +21,17 @@ import java.util.Set;
 
 public class Main extends JavaPlugin implements Listener {
 
+    private static final Locale TR_LOCALE = Locale.forLanguageTag("tr");
+
     @Override
     public void onEnable() {
         saveDefaultConfig();
         getServer().getPluginManager().registerEvents(this, this);
         getLogger().info("NovarisYetki aktif edildi!");
+    }
+
+    private String kucult(String metin) {
+        return metin.toLowerCase(TR_LOCALE).trim();
     }
 
     private boolean sinirsizYetkiliMi(Player player) {
@@ -34,11 +42,20 @@ public class Main extends JavaPlugin implements Listener {
             return true;
         }
         for (String grup : getConfig().getStringList("sinirsiz-gruplar")) {
-            if (player.hasPermission("novaris.komut." + grup.toLowerCase(Locale.ROOT))) {
+            if (player.hasPermission("novaris.komut." + kucult(grup))) {
                 return true;
             }
         }
         return false;
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            if (event.getPlayer().isOnline()) {
+                event.getPlayer().updateCommands();
+            }
+        }, 20L);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -52,21 +69,21 @@ public class Main extends JavaPlugin implements Listener {
         Set<String> izinliKomutlar = new HashSet<>();
 
         for (String cmd : getConfig().getStringList("default")) {
-            izinliKomutlar.add(cmd.toLowerCase(Locale.ROOT));
+            izinliKomutlar.add(kucult(cmd));
         }
 
         ConfigurationSection gruplar = getConfig().getConfigurationSection("gruplar");
         if (gruplar != null) {
             for (String grupAdi : gruplar.getKeys(false)) {
-                if (player.hasPermission("novaris.komut." + grupAdi.toLowerCase(Locale.ROOT))) {
+                if (player.hasPermission("novaris.komut." + kucult(grupAdi))) {
                     for (String cmd : gruplar.getStringList(grupAdi)) {
-                        izinliKomutlar.add(cmd.toLowerCase(Locale.ROOT));
+                        izinliKomutlar.add(kucult(cmd));
                     }
                 }
             }
         }
 
-        event.getCommands().removeIf(komut -> !izinliKomutlar.contains(komut.toLowerCase(Locale.ROOT)));
+        event.getCommands().removeIf(komut -> !izinliKomutlar.contains(kucult(komut)));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -80,7 +97,7 @@ public class Main extends JavaPlugin implements Listener {
         String mesaj = event.getMessage().substring(1).trim();
         if (mesaj.isEmpty()) return;
 
-        String anaKomut = mesaj.split(" ")[0].toLowerCase(Locale.ROOT);
+        String anaKomut = kucult(mesaj.split(" ")[0]);
         List<String> engelli = getConfig().getStringList("engelli-komutlar");
 
         for (String yasak : engelli) {
@@ -101,7 +118,10 @@ public class Main extends JavaPlugin implements Listener {
                 return true;
             }
             reloadConfig();
-            sender.sendMessage(ChatColor.GREEN + "NovarisYetki yapilandirmasi yenilendi!");
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                online.updateCommands();
+            }
+            sender.sendMessage(ChatColor.GREEN + "NovarisYetki yapilandirmasi ve komut listeleri yenilendi!");
             return true;
         }
         return false;
