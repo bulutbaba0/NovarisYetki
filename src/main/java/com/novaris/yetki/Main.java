@@ -51,12 +51,10 @@ public class Main extends JavaPlugin implements Listener {
 
         Set<String> izinliKomutlar = new HashSet<>();
 
-        // Herkesin ve tum yetkilerin gorebilecegi temel komutlari ekle
         for (String cmd : getConfig().getStringList("default")) {
             izinliKomutlar.add(cmd.toLowerCase(Locale.ROOT));
         }
 
-        // Oyuncunun sahip oldugu grup yetkilerine gore ekstra komutlari ekle
         ConfigurationSection gruplar = getConfig().getConfigurationSection("gruplar");
         if (gruplar != null) {
             for (String grupAdi : gruplar.getKeys(false)) {
@@ -68,7 +66,6 @@ public class Main extends JavaPlugin implements Listener {
             }
         }
 
-        // Sadece izinli listedeki komutlari Tab tamamlamada birak, geri kalan her seyi gizle
         event.getCommands().removeIf(komut -> !izinliKomutlar.contains(komut.toLowerCase(Locale.ROOT)));
     }
 
