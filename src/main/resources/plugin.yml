@@ -1,0 +1,10 @@
+name: NovarisYetki
+version: 1.0.0
+main: com.novaris.yetki.Main
+api-version: '1.21'
+description: Novaris Network ozel komut ve yetki gorunurluk eklentisi
+commands:
+  novarisyetki:
+    aliases: [ny]
+    description: NovarisYetki yapilandirmasini yeniler
+    permission: novaris.yetki.admin
