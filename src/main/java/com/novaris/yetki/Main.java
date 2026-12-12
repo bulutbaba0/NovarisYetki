@@ -14,6 +14,7 @@ import org.bukkit.event.player.PlayerCommandSendEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -49,6 +50,27 @@ public class Main extends JavaPlugin implements Listener {
         return false;
     }
 
+    private Set<String> oyuncununIzinliKomutlari(Player player) {
+        Set<String> izinli = new HashSet<>();
+
+        for (String cmd : getConfig().getStringList("ortak-komutlar")) {
+            izinli.add(kucult(cmd));
+        }
+
+        ConfigurationSection gruplar = getConfig().getConfigurationSection("gruplar");
+        if (gruplar != null) {
+            for (String grupAdi : gruplar.getKeys(false)) {
+                if (player.hasPermission("novaris.komut." + kucult(grupAdi))) {
+                    for (String cmd : gruplar.getStringList(grupAdi)) {
+                        izinli.add(kucult(cmd));
+                    }
+                }
+            }
+        }
+
+        return izinli;
+    }
+
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Bukkit.getScheduler().runTaskLater(this, () -> {
@@ -66,23 +88,7 @@ public class Main extends JavaPlugin implements Listener {
             return;
         }
 
-        Set<String> izinliKomutlar = new HashSet<>();
-
-        for (String cmd : getConfig().getStringList("default")) {
-            izinliKomutlar.add(kucult(cmd));
-        }
-
-        ConfigurationSection gruplar = getConfig().getConfigurationSection("gruplar");
-        if (gruplar != null) {
-            for (String grupAdi : gruplar.getKeys(false)) {
-                if (player.hasPermission("novaris.komut." + kucult(grupAdi))) {
-                    for (String cmd : gruplar.getStringList(grupAdi)) {
-                        izinliKomutlar.add(kucult(cmd));
-                    }
-                }
-            }
-        }
-
+        Set<String> izinliKomutlar = oyuncununIzinliKomutlari(player);
         event.getCommands().removeIf(komut -> !izinliKomutlar.contains(kucult(komut)));
     }
 
@@ -112,18 +118,42 @@ public class Main extends JavaPlugin implements Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (command.getName().equalsIgnoreCase("novarisyetki")) {
-            if (!sender.hasPermission("novaris.yetki.admin")) {
-                sender.sendMessage(ChatColor.RED + "Yetkiniz yok.");
-                return true;
-            }
-            reloadConfig();
-            for (Player online : Bukkit.getOnlinePlayers()) {
-                online.updateCommands();
-            }
-            sender.sendMessage(ChatColor.GREEN + "NovarisYetki yapilandirmasi ve komut listeleri yenilendi!");
+        if (!command.getName().equalsIgnoreCase("novarisyetki")) {
+            return false;
+        }
+
+        if (!sender.hasPermission("novaris.yetki.admin")) {
+            sender.sendMessage(ChatColor.RED + "Yetkiniz yok.");
             return true;
         }
-        return false;
+
+        if (args.length >= 2 && args[0].equalsIgnoreCase("kontrol")) {
+            Player hedef = Bukkit.getPlayerExact(args[1]);
+            if (hedef == null) {
+                sender.sendMessage(ChatColor.RED + "Oyuncu bulunamadi: " + args[1]);
+                return true;
+            }
+            List<String> aktifGruplar = new ArrayList<>();
+            ConfigurationSection gruplar = getConfig().getConfigurationSection("gruplar");
+            if (gruplar != null) {
+                for (String grupAdi : gruplar.getKeys(false)) {
+                    if (hedef.hasPermission("novaris.komut." + kucult(grupAdi))) {
+                        aktifGruplar.add(grupAdi);
+                    }
+                }
+            }
+            sender.sendMessage(ChatColor.YELLOW + "Oyuncu: " + ChatColor.WHITE + hedef.getName()
+                    + ChatColor.YELLOW + " | Sinirsiz: " + ChatColor.WHITE + sinirsizYetkiliMi(hedef));
+            sender.sendMessage(ChatColor.YELLOW + "Aktif novaris.komut gruplari: " + ChatColor.GREEN + aktifGruplar);
+            sender.sendMessage(ChatColor.YELLOW + "Izinli komut sayisi: " + ChatColor.AQUA + oyuncununIzinliKomutlari(hedef).size());
+            return true;
+        }
+
+        reloadConfig();
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            online.updateCommands();
+        }
+        sender.sendMessage(ChatColor.GREEN + "NovarisYetki yapilandirmasi ve komut listeleri yenilendi!");
+        return true;
     }
 }
