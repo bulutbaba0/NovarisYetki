@@ -1,0 +1,197 @@
+# OP olan oyunculara tum komutlar gorunsun mu?
+op-bypass: true
+
+# Tum komutlari sinirsiz gorecek ust yonetim gruplari
+sinirsiz-gruplar:
+  - kurucu
+  - developer
+  - yonetici
+  - admin
+
+# Engellenecek eklenti bilgi komutlari
+engelli-komutlar:
+  - pl
+  - plugins
+  - ver
+  - version
+  - about
+  - bukkit:pl
+  - bukkit:plugins
+  - bukkit:ver
+  - bukkit:version
+  - bukkit:about
+  - bukkit:?
+  - bukkit:help
+  - minecraft:help
+  - minecraft:me
+  - minecraft:tell
+  - minecraft:w
+  - minecraft:trigger
+
+engelli-mesaj: "&cBu komutu kullanma yetkiniz bulunmuyor."
+
+# Herkesin ve TUM YETKILERIN Tab tamamlamada gorebilecegi temel komutlar
+default:
+  - 1v1
+  - ah
+  - dc
+  - discord
+  - duel
+  - ec
+  - itiraf
+  - msg
+  - giris
+  - kayit
+  - hub
+  - spawn
+  - lobi
+  - klan
+  - trade
+  - skin
+  - site
+  - pv
+  - eşle
+  - eşlekaldır
+  - oynamasurem
+  - para
+  - bahsetme
+  - günlüködül
+  - iadelerim
+  - olumlist
+  - warp
+  - kit
+  - kurallar
+  - ayarlar
+  - bilgi
+
+# Gruplara ozel ekstra komutlar (default komutlarina ek olarak gorunur)
+gruplar:
+  vip: []
+  mvip: []
+  novavip: []
+  novavipplus: []
+  boost: []
+  sponsor: []
+  medya: []
+  youtuber: []
+
+  drehber:
+    - mute
+    - unmute
+    - sil
+    - ys
+    - yetkilisohbet
+    - checkmute
+
+  denemeaac:
+    - mute
+    - unmute
+    - vanish
+    - fly
+    - kontal
+    - temiz
+    - sil
+    - unban
+    - ys
+    - yetkilisohbet
+    - flyspeed
+    - checkban
+    - checkmute
+    - tp
+
+  rehber:
+    - mute
+    - unmute
+    - vanish
+    - fly
+    - god
+    - sil
+    - dupeip
+    - ys
+    - yetkilisohbet
+    - flyspeed
+    - checkban
+    - checkmute
+    - tp
+
+  aac:
+    - ban
+    - mute
+    - unban
+    - unmute
+    - vanish
+    - fly
+    - god
+    - kontal
+    - temiz
+    - sil
+    - dupeip
+    - ys
+    - yetkilisohbet
+    - checkban
+    - checkmute
+    - flyspeed
+    - tp
+
+  yardimci:
+    - ban
+    - mute
+    - unban
+    - unmute
+    - vanish
+    - fly
+    - god
+    - kontal
+    - temiz
+    - sil
+    - gönder
+    - iade
+    - iadeac
+    - invsee
+    - dupeip
+    - seen
+    - ys
+    - yetkilisohbet
+    - tp
+
+  asistan:
+    - ban
+    - mute
+    - unban
+    - unmute
+    - vanish
+    - fly
+    - god
+    - kontal
+    - temiz
+    - sil
+    - gönder
+    - iade
+    - iadeac
+    - invsee
+    - dupeip
+    - seen
+    - ys
+    - yetkilisohbet
+    - tp
+
+  moderator:
+    - ban
+    - mute
+    - unban
+    - unmute
+    - vanish
+    - fly
+    - god
+    - kontal
+    - temiz
+    - sil
+    - gönder
+    - iade
+    - iadeac
+    - invsee
+    - dupeip
+    - seen
+    - ys
+    - yetkilisohbet
+    - tp
