@@ -1,5 +1,7 @@
 package com.novaris.yetki;
 
+import com.destroystokyo.paper.event.brigadier.AsyncPlayerSendCommandsEvent;
+import com.mojang.brigadier.tree.CommandNode;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
@@ -10,12 +12,12 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
-import org.bukkit.event.player.PlayerCommandSendEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -28,7 +30,7 @@ public class Main extends JavaPlugin implements Listener {
     public void onEnable() {
         saveDefaultConfig();
         getServer().getPluginManager().registerEvents(this, this);
-        getLogger().info("NovarisYetki aktif edildi!");
+        getLogger().info("NovarisYetki (Paper 1.21.8 Brigadier) aktif edildi!");
     }
 
     private String kucult(String metin) {
@@ -81,7 +83,7 @@ public class Main extends JavaPlugin implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
-    public void onCommandSend(PlayerCommandSendEvent event) {
+    public void onBrigadierSend(AsyncPlayerSendCommandsEvent<?> event) {
         Player player = event.getPlayer();
 
         if (sinirsizYetkiliMi(player)) {
@@ -89,7 +91,15 @@ public class Main extends JavaPlugin implements Listener {
         }
 
         Set<String> izinliKomutlar = oyuncununIzinliKomutlari(player);
-        event.getCommands().removeIf(komut -> !izinliKomutlar.contains(kucult(komut)));
+
+        // 1.21.8 Brigadier CommandNode agacindan sadece izinli olmayanlari cikar
+        Iterator<? extends CommandNode<?>> it = event.getCommandNode().getChildren().iterator();
+        while (it.hasNext()) {
+            CommandNode<?> node = it.next();
+            if (!izinliKomutlar.contains(kucult(node.getName()))) {
+                it.remove();
+            }
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -144,7 +154,7 @@ public class Main extends JavaPlugin implements Listener {
             }
             sender.sendMessage(ChatColor.YELLOW + "Oyuncu: " + ChatColor.WHITE + hedef.getName()
                     + ChatColor.YELLOW + " | Sinirsiz: " + ChatColor.WHITE + sinirsizYetkiliMi(hedef));
-            sender.sendMessage(ChatColor.YELLOW + "Aktif novaris.komut gruplari: " + ChatColor.GREEN + aktifGruplar);
+            sender.sendMessage(ChatColor.YELLOW + "Aktif gruplar: " + ChatColor.GREEN + aktifGruplar);
             sender.sendMessage(ChatColor.YELLOW + "Izinli komut sayisi: " + ChatColor.AQUA + oyuncununIzinliKomutlari(hedef).size());
             return true;
         }
@@ -153,7 +163,7 @@ public class Main extends JavaPlugin implements Listener {
         for (Player online : Bukkit.getOnlinePlayers()) {
             online.updateCommands();
         }
-        sender.sendMessage(ChatColor.GREEN + "NovarisYetki yapilandirmasi ve komut listeleri yenilendi!");
+        sender.sendMessage(ChatColor.GREEN + "NovarisYetki yapilandirmasi ve komut agaci yenilendi!");
         return true;
     }
 }
