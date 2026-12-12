@@ -1,14 +1,13 @@
-# OP olan oyunculara tum komutlar gorunsun mu?
 op-bypass: true
 
-# Tum komutlari sinirsiz gorecek ust yonetim gruplari
+# Bu gruplara sahip olanlara hicbir komut gizlenmez
 sinirsiz-gruplar:
   - kurucu
   - developer
   - yonetici
   - admin
 
-# Engellenecek eklenti bilgi komutlari
+# Oyuncu yazsa bile engellenecek sunucu/eklenti bilgi komutlari
 engelli-komutlar:
   - pl
   - plugins
@@ -30,8 +29,8 @@ engelli-komutlar:
 
 engelli-mesaj: "&cBu komutu kullanma yetkiniz bulunmuyor."
 
-# Herkesin ve TUM YETKILERIN Tab tamamlamada gorebilecegi temel komutlar
-default:
+# Hem default hem de TUM YETKILERIN Tab tamamlamada gorecegi temel komutlar
+ortak-komutlar:
   - 1v1
   - ah
   - dc
@@ -64,7 +63,8 @@ default:
   - ayarlar
   - bilgi
 
-# Gruplara ozel ekstra komutlar (default komutlarina ek olarak gorunur)
+# Gruplara ozel komutlar (ortak-komutlar'a ek olarak gorunur)
+# LuckPerms yetkisi: novaris.komut.<grup_adi>
 gruplar:
   vip: []
   mvip: []
